@@ -1,0 +1,71 @@
+<footer class="nc-footer pt-5 pb-4 mt-5">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-secondary">
+      <!-- Column 1: Brand & Social -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <a href="{% url 'core:home' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3">
+          <i class="bi bi-bag-check-fill fs-4" style="color: #ECD3B5;"></i>
+          <span class="fs-5 fw-bold text-white">NovaCart</span>
+        </a>
+        <p class="small mb-3" style="color: #D6CFC7;">
+          Curated essentials with transparent pricing, verified stock, and fast, secure checkout.
+        </p>
+        <div class="d-flex gap-3 fs-5">
+          <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+
+      <!-- Column 2: Shop -->
+      <div class="col-6 col-lg-3">
+        <h6 class="fw-bold text-uppercase small mb-3" style="color: #ECD3B5;">Shop</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+          <li><a href="{% url 'products:product_list' %}?category=electronics" class="text-decoration-none">Electronics</a></li>
+          <li><a href="{% url 'products:product_list' %}?category=fashion" class="text-decoration-none">Fashion</a></li>
+          <li><a href="{% url 'products:product_list' %}?category=home" class="text-decoration-none">Home</a></li>
+          <li><a href="{% url 'products:product_list' %}" class="text-decoration-none">All Products</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Help -->
+      <div class="col-6 col-lg-3">
+        <h6 class="fw-bold text-uppercase small mb-3" style="color: #ECD3B5;">Help</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+          <li><a href="{% url 'core:contact' %}" class="text-decoration-none">Contact Us</a></li>
+          <li><a href="{% url 'core:about' %}" class="text-decoration-none">About Us</a></li>
+          <li><a href="{% url 'orders:order_list' %}" class="text-decoration-none">My Orders</a></li>
+          <li><a href="{% url 'cart:cart_detail' %}" class="text-decoration-none">Cart</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Stay Updated -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <h6 class="fw-bold text-uppercase small mb-3" style="color: #ECD3B5;">Stay Updated</h6>
+        <p class="small mb-3" style="color: #D6CFC7;">
+          Get updates on new arrivals and exclusive offers.
+        </p>
+        <form onsubmit="event.preventDefault(); this.reset(); alert('Subscribed to NovaCart updates!');">
+          <div class="input-group input-group-sm">
+            <input type="email" class="form-control border-0" placeholder="Enter your email" aria-label="Email" required>
+            <button class="btn text-white fw-semibold" type="submit" style="background-color: #9E182B;">
+              Subscribe
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pt-3 small">
+      <div style="color: #D6CFC7;">&copy; 2026 NovaCart 2.0. All rights reserved.</div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge border border-secondary text-white fw-normal px-2 py-1">UPI</span>
+        <span class="badge border border-secondary text-white fw-normal px-2 py-1">Visa</span>
+        <span class="badge border border-secondary text-white fw-normal px-2 py-1">Mastercard</span>
+        <span class="badge border border-secondary text-white fw-normal px-2 py-1">Razorpay</span>
+      </div>
+    </div>
+  </div>
+</footer>

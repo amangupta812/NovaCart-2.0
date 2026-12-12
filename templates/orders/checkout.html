@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout — NovaCart{% endblock %}
+
+{% block content %}
+<h2 class="h3 fw-bold mb-4">Checkout</h2>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="bg-white p-4 rounded-4 border shadow-sm">
+      <h5 class="fw-bold mb-3">Shipping Address</h5>
+      <div id="checkout-error" class="alert alert-danger d-none py-2 small"></div>
+      <form id="checkout-form" method="post" action="{% url 'orders:create_order' %}">
+        {% csrf_token %}
+        <div class="row g-3">
+          {% for field in form %}
+            <div class="{% if field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">
+              <label for="{{ field.id_for_label }}" class="form-label fw-medium small">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="mt-4 mb-3">
+          <label class="form-label fw-bold">Payment Method</label>
+          <div class="d-flex flex-column gap-2">
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-2">
+              <input type="radio" name="payment_method" value="cod" class="form-check-input mt-0" checked>
+              <i class="bi bi-cash-coin text-primary fs-5"></i>
+              <span><strong>Cash on Delivery (COD)</strong></span>
+            </label>
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-2">
+              <input type="radio" name="payment_method" value="razorpay" class="form-check-input mt-0">
+              <i class="bi bi-credit-card-2-front text-primary fs-5"></i>
+              <span><strong>Razorpay</strong> <small class="text-muted">(UPI / Cards / Netbanking)</small></span>
+            </label>
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-2">
+              <input type="radio" name="payment_method" value="stripe" class="form-check-input mt-0">
+              <i class="bi bi-stripe text-primary fs-5"></i>
+              <span><strong>Stripe</strong> <small class="text-muted">(International Cards)</small></span>
+            </label>
+          </div>
+        </div>
+
+        <button id="place-order-btn" type="submit" class="btn btn-primary btn-lg w-100">
+          Place Order (₹{{ cart.total_price }})
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="bg-white p-4 rounded-4 border shadow-sm">
+      <h5 class="fw-bold mb-3">Order Summary ({{ cart.total_items }} item{{ cart.total_items|pluralize }})</h5>
+      <ul class="list-group list-group-flush mb-3">
+        {% for item in items %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <span class="fw-medium d-block">{{ item.product.name }}</span>
+              <small class="text-muted">Qty: {{ item.quantity }} &times; ₹{{ item.product.effective_price }}</small>
+            </div>
+            <span class="fw-semibold">₹{{ item.subtotal }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="d-flex justify-content-between fw-bold fs-5 border-top pt-3">
+        <span>Total</span>
+        <span class="text-primary">₹{{ cart.total_price }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById('checkout-form').addEventListener('submit', async function (e) {
+  const method = document.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+  if (method === 'cod') {
+    return;
+  }
+
+  e.preventDefault();
+  const btn = document.getElementById('place-order-btn');
+  const errBox = document.getElementById('checkout-error');
+  errBox.classList.add('d-none');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+
+  const formData = new FormData(this);
+  const csrfToken = formData.get('csrfmiddlewaretoken');
+
+  try {
+    // 1. Create pending order on backend
+    const orderRes = await fetch("{% url 'orders:create_order' %}", {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: formData,
+    });
+    const orderData = await orderRes.json();
+    if (!orderRes.ok) {
+      throw new Error(orderData.error || 'Could not create order.');
+    }
+
+    if (method === 'razorpay') {
+      // 2. Create Razorpay order on backend
+      const rzpRes = await fetch(`/payments/create/${orderData.order_id}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken },
+      });
+      const rzpData = await rzpRes.json();
+      if (!rzpRes.ok) {
+        throw new Error(rzpData.error || 'Failed to initialize Razorpay.');
+      }
+
+      // 3. Open Razorpay Checkout popup
+      const options = {
+        key: rzpData.key_id,
+        amount: rzpData.amount,
+        currency: rzpData.currency,
+        name: 'NovaCart',
+        description: `Order ${rzpData.order_number}`,
+        order_id: rzpData.razorpay_order_id,
+        handler: async function (response) {
+          // 4. Verify signature on backend before confirming order
+          const verifyRes = await fetch("{% url 'payments:verify_razorpay' %}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify(response),
+          });
+          const verifyData = await verifyRes.json();
+          if (verifyRes.ok && verifyData.status === 'success') {
+            window.location.href = verifyData.redirect_url;
+          } else {
+            window.location.href = orderData.redirect_url;
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            window.location.href = orderData.redirect_url;
+          },
+        },
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    } else if (method === 'stripe') {
+      const stripeRes = await fetch(`/payments/stripe/${orderData.order_id}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken },
+      });
+      const stripeData = await stripeRes.json();
+      if (!stripeRes.ok || !stripeData.url) {
+        throw new Error(stripeData.error || 'Failed to initialize Stripe.');
+      }
+      window.location.href = stripeData.url;
+    }
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('d-none');
+    btn.disabled = false;
+    btn.textContent = 'Place Order (₹{{ cart.total_price }})';
+  }
+});
+</script>
+{% endblock %}

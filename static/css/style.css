@@ -1,0 +1,219 @@
+:root {
+  --nc-primary: #000000;
+  --nc-primary-hover: #222222;
+  --nc-accent: #9E182B;
+  --nc-accent-hover: #7D1221;
+  --nc-beige: #ECD3B5;
+  --nc-bg: #FAF6F0;
+  --nc-surface: #FFFFFF;
+  --nc-text: #111111;
+  --nc-muted: #555555;
+  --nc-border: #E5DDD3;
+
+  --bs-primary: #000000;
+  --bs-primary-rgb: 0, 0, 0;
+  --bs-link-color: #9E182B;
+  --bs-link-hover-color: #7D1221;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--nc-bg);
+  color: var(--nc-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* Buttons & Primary Overrides */
+.btn-primary {
+  background-color: var(--nc-primary);
+  border-color: var(--nc-primary);
+  color: #FFFFFF;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--nc-primary-hover) !important;
+  border-color: var(--nc-primary-hover) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.btn-outline-primary {
+  color: var(--nc-primary);
+  border-color: var(--nc-primary);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+  background-color: var(--nc-primary);
+  border-color: var(--nc-primary);
+  color: #FFFFFF;
+}
+
+/* Accent: Price, Add to Cart, Sale Badge */
+.nc-product-card .btn-primary,
+form[action*="/cart/add/"] .btn-primary {
+  background-color: var(--nc-accent);
+  border-color: var(--nc-accent);
+}
+
+.nc-product-card .btn-primary:hover,
+form[action*="/cart/add/"] .btn-primary:hover {
+  background-color: var(--nc-accent-hover) !important;
+  border-color: var(--nc-accent-hover) !important;
+}
+
+.text-primary {
+  color: var(--nc-accent) !important;
+}
+
+.bg-primary {
+  background-color: var(--nc-accent) !important;
+}
+
+.bg-primary-subtle {
+  background-color: var(--nc-beige) !important;
+  color: var(--nc-accent) !important;
+}
+
+.nc-product-card .fs-5.fw-bold {
+  color: var(--nc-accent) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--nc-primary);
+  box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.12);
+}
+
+.form-check-input:checked {
+  background-color: var(--nc-primary);
+  border-color: var(--nc-primary);
+}
+
+.page-link {
+  color: var(--nc-primary);
+}
+
+.page-link:hover {
+  color: var(--nc-accent);
+}
+
+/* Navbar (#000000 Black) */
+.nc-navbar {
+  background-color: var(--nc-primary);
+  border-bottom: 1px solid #222222;
+}
+
+.nc-navbar .nc-brand,
+.nc-navbar .nav-link {
+  color: #FFFFFF !important;
+}
+
+.nc-navbar .nav-link:hover {
+  color: var(--nc-beige) !important;
+}
+
+.nc-navbar .navbar-toggler {
+  filter: invert(1);
+}
+
+.nc-navbar .btn-outline-primary {
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+}
+
+.nc-navbar .btn-outline-primary:hover {
+  background-color: #FFFFFF;
+  color: var(--nc-primary);
+}
+
+.nc-navbar .btn-primary {
+  background-color: var(--nc-accent);
+  border-color: var(--nc-accent);
+}
+
+/* Hero Section (#ECD3B5 Warm Beige) */
+.nc-hero {
+  background: var(--nc-beige);
+  border: 1px solid var(--nc-border);
+  border-radius: 1rem;
+  color: var(--nc-text);
+}
+
+/* Product Card (#FFFFFF White) */
+.nc-product-card {
+  background-color: var(--nc-surface);
+  border: 1px solid var(--nc-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nc-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(17, 17, 17, 0.1);
+}
+
+.nc-product-img-wrap {
+  aspect-ratio: 4 / 3;
+  background-color: #F5EFE6;
+  overflow: hidden;
+}
+
+.nc-product-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.nc-product-card:hover .nc-product-img-wrap img {
+  transform: scale(1.04);
+}
+
+/* Category Card */
+.nc-category-card {
+  background-color: var(--nc-surface);
+  border: 1px solid var(--nc-border);
+  border-radius: 0.75rem;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.nc-category-card:hover {
+  border-color: var(--nc-accent);
+  transform: translateY(-2px);
+}
+
+/* Empty State */
+.nc-empty-state {
+  background-color: var(--nc-surface);
+  border: 1px dashed var(--nc-border);
+  border-radius: 1rem;
+}
+
+/* Footer (#000000 Black) */
+.nc-footer {
+  background-color: var(--nc-primary);
+  border-top: 1px solid #222222;
+  color: var(--nc-beige);
+}
+
+.nc-footer .text-dark,
+.nc-footer .text-muted,
+.nc-footer a {
+  color: #FFFFFF !important;
+}
+
+.nc-footer a:hover {
+  color: var(--nc-beige) !important;
+}

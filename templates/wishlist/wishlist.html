@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}My Wishlist — NovaCart{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="h3 fw-bold mb-0">My Wishlist</h2>
+  <a href="{% url 'products:product_list' %}" class="btn btn-outline-primary btn-sm">Browse Products</a>
+</div>
+
+{% if items %}
+  <div class="row g-4">
+    {% for item in items %}
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="nc-product-card h-100 d-flex flex-column">
+          <a href="{% url 'products:product_detail' item.product.slug %}" class="nc-product-img-wrap d-block text-decoration-none">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+            {% else %}
+              <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
+                <i class="bi bi-image fs-1"></i>
+              </div>
+            {% endif %}
+          </a>
+
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <span class="text-muted small mb-1">{{ item.product.category.name }}</span>
+            <a href="{% url 'products:product_detail' item.product.slug %}" class="text-decoration-none text-dark">
+              <h6 class="fw-semibold mb-2 text-truncate">{{ item.product.name }}</h6>
+            </a>
+            <div class="fw-bold fs-5 text-dark mb-3">₹{{ item.product.effective_price }}</div>
+
+            <div class="mt-auto d-flex gap-2">
+              <form method="post" action="{% url 'wishlist:move_to_cart' item.product.id %}" class="flex-grow-1">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm w-100" {% if not item.product.in_stock %}disabled{% endif %}>
+                  <i class="bi bi-cart-plus me-1"></i>Move to Cart
+                </button>
+              </form>
+              <form method="post" action="{% url 'wishlist:remove_from_wishlist' item.product.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="nc-empty-state p-5 text-center">
+    <i class="bi bi-heart text-primary fs-1 mb-3 d-block"></i>
+    <h5 class="fw-semibold">Your Wishlist is Empty</h5>
+    <p class="text-muted mb-3">Save items you love for later.</p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-primary">Explore Shop</a>
+  </div>
+{% endif %}
+{% endblock %}

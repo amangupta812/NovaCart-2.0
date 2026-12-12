@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile — NovaCart{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="bg-white p-4 rounded-4 border shadow-sm">
+      <h4 class="fw-bold mb-3">Profile Details</h4>
+      <p class="text-muted small mb-3">Email: <strong>{{ user.email }}</strong></p>
+
+      <form method="post" enctype="multipart/form-data" data-loading="true">
+        {% csrf_token %}
+        {% for field in profile_form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-medium">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" name="update_profile" class="btn btn-primary w-100">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="bg-white p-4 rounded-4 border shadow-sm mb-4">
+      <h4 class="fw-bold mb-3">Saved Addresses</h4>
+      {% if addresses %}
+        <div class="row g-3">
+          {% for addr in addresses %}
+            <div class="col-md-6">
+              <div class="p-3 border rounded-3 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <strong>{{ addr.full_name }}</strong>
+                  {% if addr.is_default %}
+                    <span class="badge bg-primary">Default</span>
+                  {% endif %}
+                </div>
+                <p class="small text-muted mb-2">
+                  {{ addr.address_line_1 }}{% if addr.address_line_2 %}, {{ addr.address_line_2 }}{% endif %}<br>
+                  {{ addr.city }}, {{ addr.state }} - {{ addr.postal_code }}<br>
+                  {{ addr.country }} &bull; {{ addr.phone }}
+                </p>
+                <form method="post" action="{% url 'accounts:delete_address' addr.id %}" class="mt-auto">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No saved addresses yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="bg-white p-4 rounded-4 border shadow-sm">
+      <h5 class="fw-bold mb-3">Add New Address</h5>
+      <form method="post" data-loading="true">
+        {% csrf_token %}
+        <div class="row g-3">
+          {% for field in address_form %}
+            <div class="{% if field.name == 'is_default' %}col-12{% else %}col-md-6{% endif %}">
+              {% if field.name == 'is_default' %}
+                <div class="form-check">
+                  {{ field }}
+                  <label for="{{ field.id_for_label }}" class="form-check-label">Set as default address</label>
+                </div>
+              {% else %}
+                <label for="{{ field.id_for_label }}" class="form-label fw-medium small">{{ field.label }}</label>
+                {{ field }}
+              {% endif %}
+              {% if field.errors %}
+                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <button type="submit" name="add_address" class="btn btn-outline-primary mt-3">Add Address</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

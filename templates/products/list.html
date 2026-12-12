@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop — NovaCart{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Filters Sidebar -->
+  <aside class="col-lg-3">
+    <div class="bg-white p-4 rounded-4 border shadow-sm">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Filters</h5>
+        <a href="{% url 'products:product_list' %}" class="small text-decoration-none">Reset</a>
+      </div>
+
+      <form method="get" action="{% url 'products:product_list' %}">
+        {% if request.GET.q %}
+          <input type="hidden" name="q" value="{{ request.GET.q }}">
+        {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label fw-medium small">Category</label>
+          <select name="category" class="form-select form-select-sm">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                {{ cat.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-medium small">Price Range (₹)</label>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="number" name="min_price" value="{{ request.GET.min_price|default:'' }}" class="form-control form-control-sm" placeholder="Min" min="0">
+            </div>
+            <div class="col-6">
+              <input type="number" name="max_price" value="{{ request.GET.max_price|default:'' }}" class="form-control form-control-sm" placeholder="Max" min="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-medium small">Sort By</label>
+          <select name="sort" class="form-select form-select-sm">
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </div>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="inStockCheck" {% if request.GET.in_stock == '1' %}checked{% endif %}>
+          <label class="form-check-label small" for="inStockCheck">In Stock Only</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm w-100">Apply Filters</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Product Grid -->
+  <section class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h4 fw-bold mb-0">
+        {% if request.GET.q %}Results for "{{ request.GET.q }}"{% else %}All Products{% endif %}
+      </h2>
+      <span class="text-muted small">{{ page_obj.paginator.count }} product(s)</span>
+    </div>
+
+    {% if products %}
+      <div class="row g-4">
+        {% for product in products %}
+          {% include 'includes/product_card.html' %}
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <nav class="mt-4" aria-label="Product pagination">
+          <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">Previous</a>
+              </li>
+            {% endif %}
+            <li class="page-item disabled">
+              <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">Next</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="nc-empty-state p-5 text-center">
+        <i class="bi bi-search text-primary fs-1 mb-3 d-block"></i>
+        <h5 class="fw-semibold">No Matching Products</h5>
+        <p class="text-muted mb-3">Try clearing your filters or searching with a different keyword.</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary">View All Products</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

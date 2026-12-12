@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us — NovaCart{% endblock %}
+
+{% block content %}
+<section class="nc-hero p-4 p-md-5 mb-4">
+  <span class="badge bg-primary mb-2">About NovaCart 2.0</span>
+  <h1 class="display-6 fw-bold mb-3">Built for Speed, Quality &amp; Trust.</h1>
+  <p class="lead mb-0" style="max-width: 720px;">
+    NovaCart is a modern full-stack e-commerce platform designed to deliver curated essentials,
+    transparent pricing, and reliable doorstep delivery.
+  </p>
+</section>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="bg-white p-4 rounded-4 border h-100">
+      <i class="bi bi-shield-check text-primary fs-2 mb-2 d-block"></i>
+      <h5 class="fw-bold">Verified Quality</h5>
+      <p class="text-muted small mb-0">Every product is checked for authenticity and real-time stock accuracy.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="bg-white p-4 rounded-4 border h-100">
+      <i class="bi bi-credit-card text-primary fs-2 mb-2 d-block"></i>
+      <h5 class="fw-bold">Secure Payments</h5>
+      <p class="text-muted small mb-0">Pay safely with COD, Razorpay, or Stripe with backend-verified checkout.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="bg-white p-4 rounded-4 border h-100">
+      <i class="bi bi-truck text-primary fs-2 mb-2 d-block"></i>
+      <h5 class="fw-bold">Fast Delivery</h5>
+      <p class="text-muted small mb-0">Track your orders from confirmation to delivery right from your account.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

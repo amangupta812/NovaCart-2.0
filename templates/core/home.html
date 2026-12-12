@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NovaCart — Shop Smarter{% endblock %}
+
+{% block hero %}
+<!-- Full-Width Hero Banner -->
+<section class="w-100 mb-3">
+  <a href="{% url 'products:product_list' %}" class="d-block w-100">
+    <img src="{% static 'images/hero-banner.jpg' %}" alt="Shop NovaCart" class="w-100 d-block"
+      style="width: 100%; max-height: 520px; object-fit: cover;">
+  </a>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<!-- Categories -->
+<section id="categories" class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Shop by Category</h2>
+  </div>
+  {% if categories %}
+  <div class="row g-3">
+    {% for category in categories %}
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="?category={{ category.slug }}" class="text-decoration-none text-dark">
+        <div class="nc-category-card p-3 text-center h-100">
+          <i class="bi bi-grid-fill text-primary fs-4 mb-2 d-block"></i>
+          <span class="fw-medium small">{{ category.name }}</span>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="nc-empty-state p-4 text-center text-muted">
+    <i class="bi bi-tags fs-2 mb-2 d-block"></i>
+    <p class="mb-0">No categories added yet. Add categories from the <a href="/admin/">Admin Panel</a>.</p>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Featured Products -->
+<section id="featured-products" class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Featured Products</h2>
+    {% if request.GET.q or request.GET.category %}
+    <a href="{% url 'core:home' %}" class="btn btn-sm btn-outline-secondary">Clear Filter</a>
+    {% endif %}
+  </div>
+
+  {% if products %}
+  <div class="row g-4">
+    {% for product in products %}
+    {% include 'includes/product_card.html' %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="nc-empty-state p-5 text-center">
+    <i class="bi bi-box-seam text-primary fs-1 mb-3 d-block"></i>
+    <h5 class="fw-semibold">No Products Found</h5>
+    <p class="text-muted mb-3">Your storefront is ready! Add products in the Admin Panel to see them here.</p>
+    <a href="/admin/" class="btn btn-primary">Go to Admin Panel</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

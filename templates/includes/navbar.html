@@ -1,0 +1,80 @@
+<nav class="navbar navbar-expand-lg nc-navbar sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand nc-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+      <i class="bi bi-bag-check-fill text-primary fs-4"></i>
+      <span>NovaCart</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ncNavbar" aria-controls="ncNavbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="ncNavbar">
+      <form class="d-flex mx-lg-auto my-3 my-lg-0 w-100" style="max-width: 420px;" action="{% url 'products:product_list' %}" method="get">
+        <div class="input-group">
+          <input type="search" name="q" value="{{ request.GET.q|default:'' }}" class="form-control bg-light border-end-0" placeholder="Search products..." aria-label="Search">
+          <button class="btn btn-outline-primary border-start-0" type="submit">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </form>
+
+      <ul class="navbar-nav ms-lg-3 align-items-lg-center gap-2">
+        <li class="nav-item">
+          <a class="nav-link fw-medium" href="{% url 'core:home' %}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-medium" href="{% url 'products:product_list' %}">Shop</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-medium" href="{% url 'core:about' %}">About</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-medium" href="{% url 'core:contact' %}">Contact</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link position-relative" href="{% url 'wishlist:wishlist_view' %}" title="Wishlist">
+            <i class="bi bi-heart fs-5"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary" style="font-size: 0.65rem;">{{ wishlist_count }}</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link position-relative" href="{% url 'cart:cart_detail' %}" title="Cart">
+            <i class="bi bi-cart3 fs-5"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" style="font-size: 0.65rem;">{{ cart_count }}</span>
+          </a>
+        </li>
+        {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle fw-medium" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+              {% if user.is_staff %}
+                <li><a class="dropdown-item fw-semibold text-primary" href="{% url 'dashboard:dashboard_home' %}">Dashboard</a></li>
+                <li><a class="dropdown-item" href="/admin/">Admin Panel</a></li>
+                <li><hr class="dropdown-divider"></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{% url 'orders:order_list' %}">My Orders</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}" class="px-2">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger rounded">Logout</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="btn btn-outline-primary btn-sm px-3" href="{% url 'accounts:login' %}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-primary btn-sm px-3" href="{% url 'accounts:register' %}">Register</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
