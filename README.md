@@ -1,32 +1,95 @@
-# NovaCart 2.0
+# 🛍️ NovaCart 2.0 - Django E-Commerce Platform
 
-Full-stack e-commerce platform built with **Django 5**, **Django REST Framework + SimpleJWT**, **Bootstrap 5**, and **MySQL**.
+Live Demo: **https://novacart-2-0.onrender.com**
 
-## Local Setup
+A production-ready, full-stack e-commerce application built with **Python Django**.
+From browsing to checkout to payment - complete shopping flow with Admin Dashboard.
 
-```powershell
+![Python](https://img.shields.io/badge/Python-3.14-blue)
+![Django](https://img.shields.io/badge/Django-5.2-green)
+![MySQL](https://img.shields.io/badge/MySQL-CleverCloud-orange)
+![Render](https://img.shields.io/badge/Deployed-Render-black)
+
+---
+
+## ✨ Features
+
+- **Shop:** Search, Category Filter, Price Filter, Sort, Pagination
+- **Auth:** Register / Login / Logout / Profile (Email-based)
+- **Cart & Wishlist:** DB-based Cart, Navbar Count, Move to Cart
+- **Orders:** COD + Online Payment, Atomic Order Creation, Cancel Order
+- **Payments:** 【entity-Razorpay¦canonical_name=Razorpay】 (Test Mode) with Signature Verification
+- **Admin Dashboard:** Revenue (Delivered only), Orders, Users, Products
+- **APIs:** REST API + JWT Auth for Products & Cart
+- **Design:** Premium Black / Beige / Burgundy Theme, Full-width Hero Banner
+
+## 🛠️ Tech Stack
+
+**Backend:** Python, Django, Django REST Framework, Simple JWT
+**Frontend:** Django Templates, HTML, CSS, JS, Bootstrap 5
+**Database:** MySQL (Clever Cloud in Prod, Local in Dev)
+**Payments:** Razorpay (India), Stripe (Code Ready)
+**Deploy:** Render (Gunicorn + WhiteNoise), 【entity-GitHub¦canonical_name=GitHub】
+
+## 📁 Project Structure
+config/ # Settings, URLs, WSGI
+accounts/ # Auth, Profile
+products/ # Products, Categories, Seed Command
+cart/ # Cart Logic
+wishlist/ # Wishlist
+orders/ # Orders, Checkout
+payments/ # Razorpay Integration
+dashboard/ # Admin Dashboard
+reviews/ # Reviews
+core/ # Home, About, Contact
+templates/ # HTML Templates
+static/ # CSS, JS, Images
+
+
+## 🚀 Run Locally
+
+```bash
+git clone https://github.com/amangupta812/NovaCart-2.0.git
+cd NovaCart-2.0
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env
-# Update DB_PASSWORD and payment test keys in .env
+
+Create .env file:
+
+env
+SECRET_KEY=your-secret-key
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+DB_NAME=novacart_db
+DB_USER=root
+DB_PASSWORD=your-password
+DB_HOST=localhost
+DB_PORT=3306
+RAZORPAY_KEY_ID=rzp_test_xxx
+RAZORPAY_KEY_SECRET=xxx
+
 python manage.py migrate
 python manage.py seed_products
 python manage.py createsuperuser
 python manage.py runserver
-```
 
-## Production Deployment (Render / Railway / VPS)
+🔑 Key Design Decisions
+Price & Stock always on Backend - Never trust frontend data
+Atomic Orders - transaction.atomic prevents half orders
+Signature Verification - Razorpay payment verified on backend before confirming order
+Revenue Logic - Only Delivered orders count in revenue
+🌐 Deployment
+Platform: Render (Free)
+DB: Clever Cloud MySQL (Free)
+Build Command: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+Start Command:
+Bash
+gunicorn config.wsgi:application
 
-1. Push code to GitHub (`.env` is ignored via `.gitignore`).
-2. Provision a managed **MySQL** database (`utf8mb4`).
-3. Set all environment variables from `.env.example` in your hosting dashboard (`DEBUG=False`, `ALLOWED_HOSTS=yourdomain.com`, `SECRET_KEY`, `DB_*`, `RAZORPAY_*`, `STRIPE_*`).
-4. Build command:
-   ```bash
-   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
-   ```
-5. Start command (configured in `Procfile` & `render.yaml`):
-   ```bash
-   gunicorn config.wsgi:application
-   ```
-6. Uncomment the HTTPS security settings at the bottom of `config/settings.py` when SSL is enabled.
+👨‍💻 Author
+Aman Kumar
+
+GitHub: @amangupta812
+Project: NovaCart 2.0 - Built for learning Django + Portfolio
+⭐ If you like this project, give it a star!
